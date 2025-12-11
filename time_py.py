@@ -1,6 +1,11 @@
+from themes import get_theme 
+
+
 import time
 import sys
 import os
+
+import themes
 
 # ANSI color codes
 RED = "\033[91m"
@@ -16,16 +21,17 @@ spinner_frames = ["⠋","⠙","⠹","⠸","⠼","⠴","⠦","⠧","⠇","⠏"]
 def clear_console():
     os.system('cls' if os.name == 'nt' else 'clear')
 
-def progress_bar(progress, total, bar_length=30):
+def progress_bar(progress, total, bar_length=30, theme=None):
     filled = int(bar_length * (progress/total))
-
-    bar = f"{GREEN}{'█' * filled}{RESET}{'░' * (bar_length - filled)}"
+    bar = f"{theme['accent']}{'█' * filled}{theme['reset']}{'░' * (bar_length - filled)}"
     return bar 
 
-def countdown_timer(minutes):
+def countdown(minutes, theme_name="neon"):
+    theme = get_theme(theme_name)
     total_seconds = minutes * 60
     clear_console()
-    print(f"{MAGENTA}🎯 Focus Timer Started — {minutes} minutes{RESET}\n")
+    print(f"{theme['primary']}🎯 Focus Timer Started — {minutes} minutes{theme['reset']}\n")
+
 
     for remaining in range(total_seconds, -1, -1):
         mins = remaining // 60
@@ -35,20 +41,14 @@ def countdown_timer(minutes):
         spinner = spinner_frames[remaining % len(spinner_frames)]
 
         # Progress bar
-        bar = progress_bar(total_seconds - remaining, total_seconds)
+        bar = progress_bar(total_seconds - remaining, total_seconds, theme=theme)
 
-        # Display
-        sys.stdout.write(
-            f"\r{CYAN}{spinner} "
-            f"{YELLOW}{mins:02d}:{secs:02d} "
-            f"{RESET} | {bar}"
-        )
+        f"\r{theme['secondary']}{spinner} "
+        f"{theme['accent']}{mins:02d}:{secs:02d} "
+        f"{theme['reset']} | {bar}"
+
+
         sys.stdout.flush()
         time.sleep(0.1)
 
     clear_console()
-    print(f"{GREEN}✅ Time's up! Great work.{RESET}")
-    print(f"{MAGENTA}✨ Take a break, you earned it.{RESET}")
-
-#Running timer
-countdown_timer(25)
